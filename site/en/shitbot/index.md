@@ -2,6 +2,7 @@
 
 ## Installation and everyday use
 
+- [Official bots and dual-platform binding](/en/shitbot/qq-official.md): OpenAPI v2, independent owners and login policies.
 - [Installation and deployment](/en/shitbot/installation.md): platform JARs, first startup, and deployment options.
 - [Configuration](/en/shitbot/configuration.md): key settings in `config.yml` and `commands.yml`.
 - [Commands and permissions](/en/shitbot/commands.md): admin commands, QQ commands, shortcuts, and permission checks.
@@ -31,4 +32,4 @@ QQ command examples in these English pages use the built-in `en_US` aliases unle
 
 ## Spark
 
-![spark](/images/shitbot/spark.png)
+![spark](/assets/shitbot/spark.png)

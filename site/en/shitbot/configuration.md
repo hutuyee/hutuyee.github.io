@@ -2,7 +2,7 @@
 
 On first startup, ShitBot generates these files in its data directory:
 
-- `config.yml`: language, OneBot, forwarding, binding, database, images, and inventories.
+- `config.yml`: language, updates, OneBot, forwarding, binding, database, images, and inventories.
 - `commands.yml`: TPS, QQ shortcuts, advanced image commands, and the proxy/backend command channel.
 - `lang/zh_CN.yml` and `lang/en_US.yml`: the main user-facing text, built-in aliases, and image text.
 - `templates/default.yml`: default layouts and colors for online lists and inventory images.
@@ -12,6 +12,24 @@ The configuration files include comments. Run `/shitbot reload` after editing. R
 Every startup and `/shitbot reload` completes `config.yml`, `commands.yml`, both bundled language files, and the default image theme from the current bundled defaults, then saves the result to disk. Deleted or empty files, missing keys, and values written as `key:` or `key: null` are restored. Existing values, custom keys, and YAML comments are retained. Explicit `false`, `0`, `""`, and `[]` are preserved, and lists are never merged by position. Complete files are not rewritten. Invalid YAML is reported without replacing the original file.
 
 The selected custom language is completed from the data directory's `lang/zh_CN.yml`, and selected custom image themes from `templates/default.yml`. Missing selected files are also created. Added fields become editable values in those files. See [Image templates](/en/shitbot/image-templates.md#template-directory) for recovery of the default advanced template draft.
+
+Official QQ credentials, adapter selection (`onebot` / `qq-official` / `both`), dual-platform `bot.priority` / `bot.coordination` rules, and `binding.login-platform` are documented in [official bots and dual-platform binding](/en/shitbot/qq-official.md). The existing `onebot.commands` switches are shared by both adapters.
+
+## Automatic configuration backups
+
+Spigot, BungeeCord, Velocity, and Nukkit automatically preserve old configuration in `config-backups/` inside the plugin data directory. No additional setting is required:
+
+- When the plugin version changes, existing `config.yml`, `commands.yml`, and all `.yml` / `.yaml` files under `lang/` and `templates/` are backed up before the first configuration load, completion, or migration. Custom languages and themes are included. Existing installations also receive a backup when this feature is first used.
+- After verifying a new JAR and before replacing the installed JAR, `/shitbot update` backs up the same files. Each backend in a coordinated update creates its own backup. The new version still creates a startup backup, preserving any changes made after the update command.
+- Before overwriting an existing file to add missing keys, fill `null` values, restore an empty file, or migrate legacy language text, the plugin also backs up that file, even when its version has not changed.
+
+Each backup uses a separate `<timestamp>-<reason>-<unique-id>/` directory and retains original contents, comments, and relative paths. For example, the main configuration in a full snapshot remains `<backup-directory>/config.yml`, and a language file remains `<backup-directory>/lang/zh_CN.yml`. The log reports the full backup directory. Later backups do not overwrite or automatically delete older ones, so administrators can compare the original files with the current files and selectively restore them.
+
+First installations and restoration of deleted files do not create empty backups for files with no previous contents. Starting or reloading the same version with complete files and no pending migration does not create repeated backups. `config-backups/last-version.txt` tracks version changes; retain it when manually removing old backup directories.
+
+A backup failure stops the corresponding configuration write or JAR replacement and reports an error. Directories beginning with `.pending-` are incomplete backups and must not be treated as complete snapshots. To restore files, stop the server or proxy and copy the selected backed-up configuration files into the plugin data directory using their original relative paths. Configuration completion for the current version still runs on the next startup.
+
+Automatic backups cover only the configuration files listed above. Continue to back up databases, the advanced `image-templates/` directory, and custom image assets manually as described in [Updating](/en/shitbot/updating.md).
 
 ## Language files
 
@@ -25,6 +43,23 @@ The default is `zh_CN`. To add another language, copy `lang/zh_CN.yml` or `lang/
 
 The built-in `zh_CN.yml` and `en_US.yml` are each completed from their matching bundled language. Missing custom-language keys are copied from the data directory's `zh_CN.yml` and saved so you can translate the new entries directly. Preserve placeholders such as `%player%` and `%result%`. Minecraft text supports `&` color codes.
 
+## Update notifications and automatic updates
+
+Configure these entries in `config.yml`:
+
+```yaml
+update:
+  notify: true
+  auto-update: false
+```
+
+- `update.notify`: whether to announce available versions in the console and to joining administrators with `shitbot.admin`. Defaults to `true`. Disabling it also suppresses cached version reminders; manual update replies and actual automatic-update results and errors are still logged.
+- `update.auto-update`: whether to download an available update after successful startup or `/shitbot reload`. Defaults to `false`. Automatic updates use the same SHA-256, signature, JAR verification, and backup steps as manual updates. A normal restart is still required to apply them.
+
+The switches are independent, so automatic updates can run with notifications disabled. When both are `false`, startup and reload do not check releases automatically; `/shitbot update` remains available. Checks run in the background once per startup or successful reload, without periodic polling.
+
+On BungeeCord, automatic updates reuse the `/shitbot update` workflow to update the proxy and coordinate updates for Spigot backends configured in `backend-transport.endpoints`. Backend-mode Spigot continues to receive notifications and updates through the proxy instead of checking GitHub independently; its local automatic-update switch does not block update requests from the proxy. See [Updating](/en/shitbot/updating.md) for installation and old-JAR cleanup behavior.
+
 ## Debug mode
 
 For local debugging, enable this top-level setting:
@@ -33,9 +68,11 @@ For local debugging, enable this top-level setting:
 debug: true
 ```
 
-This logs the OneBot authentication token, outgoing QQ request JSON, and raw incoming JSON. When advanced templates are enabled, it loads only `components/image-renderer/<version>/ShitBotRenderer-<version>.jar` in the plugin data directory and does not download the component. The version comes from `custom-image-templates.component.version`, or the current platform plugin version if empty.
+This logs whether a OneBot token is configured, outgoing QQ request JSON, and raw incoming JSON. The configured token is redacted, and connection logs omit URL paths, user information, and query parameters. The official QQ adapter uses the same switch and logs gateway JSON, HTTP requests/responses and status codes, token refresh status, message rejection reasons, and reconnection progress with the prefix `[debug] [QQ official]`. ClientSecret, AccessToken, session IDs, media credentials, and upload URLs are redacted; image Base64 is omitted and long content is truncated. Run `/shitbot reload` or restart after changing the switch.
 
-Local JARs still undergo size, service entry point, and embedded version checks, but SHA-256, `.sig`, and public key verification are skipped. A missing or invalid local JAR fails immediately without falling back to a release download. Disable debug mode afterward because the logs contain sensitive tokens and message content.
+When advanced templates are enabled, it loads only `components/image-renderer/<version>/ShitBotRenderer-<version>.jar` in the plugin data directory and does not download the component. The version comes from `custom-image-templates.component.version`, or the current platform plugin version if empty.
+
+Local JARs still undergo size, service entry point, and embedded version checks, but SHA-256, `.sig`, and public key verification are skipped. A missing or invalid local JAR fails immediately without falling back to a release download. Disable debug mode afterward because message content can still contain sensitive information such as binding codes.
 
 ### Migrating text from an old configuration
 
@@ -94,9 +131,9 @@ onebot:
       check-interval-seconds: 5
 ```
 
-- Spigot standalone and Nukkit-MOT: leave `target-server` empty to notify after this instance starts and connects to OneBot.
+- Spigot standalone and Nukkit-MOT: leave `target-server` empty to notify after this instance starts and connects to a bot adapter.
 - BungeeCord/Velocity: an empty value announces proxy startup. A backend name from the proxy configuration makes the proxy wait until that backend first becomes reachable.
-- Notices go to all `allowed-group-ids`.
+- Notices go to all `onebot.allowed-group-ids`, plus `qq-official.allowed-group-openids` when `qq-official.allow-proactive-messages` is enabled.
 
 See [Server startup notices](/en/shitbot/startup-notices.md) for examples, status ping semantics, and pending notices across reloads.
 
@@ -149,7 +186,7 @@ forwarding:
 - `require-prefix: true` forwards only messages with the configured prefix.
 - `require-prefix: false` forwards all nonempty messages.
 - The trailing space in `prefix` is part of the prefix. An empty prefix matches all nonempty messages.
-- Game messages go to every group in `onebot.allowed-group-ids`.
+- Game messages go to every group in `onebot.allowed-group-ids`, plus `qq-official.allowed-group-openids` when `qq-official.allow-proactive-messages` is enabled.
 
 `media-mode` options:
 
@@ -304,3 +341,7 @@ Use `|` for YAML multiline messages and keep indentation consistent. Do not dele
 - The authenticated BungeeCord/Velocity-to-Spigot channel.
 
 Built-in TPS and `luckperms-editor` aliases and replies are in the language file. For a new shortcut, you can put fallback `aliases`, `message`, and `failed` fields in `commands.yml`, or define them under `console.shortcuts.<name>` in the language file. See [Commands and permissions](/en/shitbot/commands.md) and [Proxies and backend servers](/en/shitbot/proxy-backend.md).
+
+## allowshitbot
+
+Only the current group owner can send `allowshitbot` or `/allowshitbot` to save and activate this group's allowlist entry. Official bots check the message sender's `author.member_role=owner` and normally require mentioning the bot; OneBot checks `sender.role=owner`. Administrators, ordinary members, missing or unknown roles, and direct messages cannot enroll groups. Enrollment grants no game commands. See [group enrollment](/en/shitbot/qq-official.md).

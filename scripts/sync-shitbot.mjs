@@ -26,7 +26,7 @@ function websiteLink(href, directory) {
   }
   if (docPath.startsWith('examples/')) return '/docs/' + docPath + hash
   const repoPath = relative(dirname(source), absolute).split(sep).join('/')
-  if (repoPath === 'image/spark.png') return '/images/shitbot/spark.png' + hash
+  if (repoPath === 'docs/assets/spark.png') return '/assets/shitbot/spark.png' + hash
   if (repoPath === 'README.md' || repoPath === 'README.en.md' || repoPath.startsWith('.github/')) {
     return 'https://github.com/hutuyee/ShitBot/blob/main/' + repoPath + hash
   }
@@ -57,5 +57,5 @@ for (const locale of locales) {
 await mkdir(resolve(root, 'site/public/examples'), { recursive: true })
 await cp(resolve(source, 'examples/pixel-card'), resolve(root, 'site/public/examples/pixel-card'), { recursive: true })
 await mkdir(resolve(root, 'site/public/images/shitbot'), { recursive: true })
-await cp(resolve(repository, 'image/spark.png'), resolve(root, 'site/public/images/shitbot/spark.png'))
+await cp(resolve(repository, 'docs/assets/spark.png'), resolve(root, 'site/public/assets/shitbot/spark.png'))
 console.log('ShitBot 中英文文档与 README 中的 Spark 内容已同步，像素模板和 Spark 截图已复制到公开目录。')

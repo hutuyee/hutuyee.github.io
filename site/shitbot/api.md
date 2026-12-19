@@ -4,7 +4,7 @@
 
 ## 依赖与获取
 
-Release 会单独提供 `ShitBotApi-<版本>.jar` 及其校验与签名文件，供开发者使用；这个 JAR 不放入服务端的 `plugins/`。也可以从仓库执行 `mvn -pl ShitBotApi install` 安装当前版本的 API 到本机 Maven 仓库。
+Release 会单独提供 `ShitBotApi-<版本>.jar` 及其校验与签名文件，供开发者使用；这个 JAR 不放入服务端的 `plugins/`。也可以从仓库执行 `mvn -pl :ShitBotApi -am install` 安装当前版本的 API 到本机 Maven 仓库。
 
 先将相同版本的 `ShitBotApi` 安装到你的 Maven 仓库，第三方插件使用 `provided` 依赖，不要把 API 或 ShitBotCore 再打包进自己的插件：
 
@@ -186,3 +186,7 @@ api.renderInventoryImageForQq("123456789", "Steve").thenAccept(result -> {
 - 文件导出为 1 个按需启动的工作线程、最多 8 个等待任务；正在写入和排队图片按任务累计的 PNG 字节数最多 32 MiB，单张超过该限制也会拒绝。导出不额外复制完整 PNG，空闲 30 秒后回收工作线程。
 - 取消调用方 Future 不会取消其他调用共享的任务，也不会提前释放实际任务仍占用的容量。遇到过载应退避，避免立即无限重试。
 - `/shitbot reload` 或停机后，旧 API 的未完成图片和导出 Future 会异常完成；已经开始的文件写入仍可能完成替换。重新获取新 API 后再调用。已拿到的不可变图片结果仍可读取、编码或交给新 API 保存。
+
+## 双平台账号接口
+
+`getBindings(playerName)` 返回该玩家的两种平台绑定；兼容保留的 `getBinding` 只返回首个条目（两种都有时优先 OneBot）。`PlayerBinding.getPlatform()` 区分 `onebot`、`qq-official` 和无账号 `whitelist`。名称带 `Qq` 的账号接口也接受完整官方身份字符串，但不会将 OpenID 换算为 QQ 号。`issueBindingCode(playerName)` 用于追加平台绑定，属于管理员操作，调用插件必须检查权限并私下交付验证码。按玩家删除会删除两种绑定；按账号删除只删除该身份，重新检查进服规则后再决定是否断开连接。

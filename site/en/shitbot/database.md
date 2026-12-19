@@ -1,6 +1,6 @@
 # Databases and migration
 
-ShitBot supports SQLite and MySQL. All platforms share the same table schema. Schema version 7 adds `shitbot_player_stats` for persisted personal-profile online time.
+ShitBot supports SQLite and MySQL. All platforms share schema version 8, with independent platform ownership. Schema version 7 introduced `shitbot_player_stats` for persisted personal-profile online time.
 
 ## Choose a database
 
@@ -132,3 +132,7 @@ Before importing, ShitBot counts bindings for each QQ account. If any exceed `ma
 - Stop the server before copying SQLite.
 - Save the current `config.yml` and `commands.yml` as well.
 - Do not commit backups containing passwords, tokens, or player data to Git.
+
+## Platform ownership in schema v8
+
+Bindings are unique by `(player_name, platform)`. Existing rows retain platform `onebot`; official ownership is stored separately with namespaced IDs. Account and attempt columns support up to 191 ASCII characters with case-sensitive matching on MySQL. Back up before upgrading, upgrade every instance sharing the database, and do not reconnect v7 instances. See [official bots](/en/shitbot/qq-official.md).

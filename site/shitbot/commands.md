@@ -5,6 +5,8 @@
 `/shitbot whitelist add 123456789 Steve` 直接添加 QQ 绑定。
 删除、分页和 QQ 查询的完整语法见[插件 API 与白名单管理](/shitbot/api.md#管理员命令)。
 
+管理员可使用 `/shitbot whitelist code H_aaa` 取得追加另一平台的绑定验证码；`whitelist get` 显示两种绑定，`remove` 删除全部平台绑定，`remove-qq 账号标识` 只删除该账号。详见[官方机器人与双平台绑定](/shitbot/qq-official.md)。
+
 ## 管理命令
 
 主命令为 `/shitbot`，别名为 `/sbot`。
@@ -13,7 +15,7 @@
 | --- | --- | --- |
 | `/shitbot status` | 查看数据库、OneBot 和运行状态 | 无 |
 | `/shitbot reload` | 重载配置、数据库、OneBot、图片和命令服务 | `shitbot.admin` |
-| `/shitbot update` | 下载并安装当前平台的新版本 | `shitbot.admin` |
+| `/shitbot update` | 下载并准备当前平台的新版本，正常重启生效 | `shitbot.admin` |
 | `/shitbot image` | 手动生成在线状态图片 | `shitbot.admin` |
 | `/shitbot editor` | 生成高级图片模板编辑器的短时一次性登录地址 | `shitbot.admin` |
 | `/shitbot migrate easybot [EasyBot.db]` | 导入 EasyBot 绑定数据 | `shitbot.admin` |
@@ -170,3 +172,7 @@ Spigot 后端执行带 `permission` 的快捷命令时：
 ```
 
 如果是代理—后端部署，代理和相关后端的配置都修改完成后再分别重载。通道地址、证书或防火墙发生变化时建议重启。
+
+## allowshitbot 群登记
+
+仅本群群主可发送 `allowshitbot`（或 `/allowshitbot`）将当前群加入白名单。官方机器人检查本条消息发送者的 `author.member_role=owner`，默认需 @机器人；OneBot 检查 `sender.role=owner`。管理员、普通成员、缺失或未知角色以及私聊均不能登记。成功保存后立即生效；这条权限不授予游戏指令。详见[群内登记白名单](/shitbot/qq-official.md#在群内登记白名单)。

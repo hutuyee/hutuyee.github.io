@@ -1,6 +1,6 @@
 # Server startup notices
 
-Administrators can announce this instance's startup or have a proxy wait for a specific backend. Notices go only to groups explicitly listed in `onebot.allowed-group-ids`. Setting `allow-all-groups: true` does not expand the notice audience.
+Administrators can announce this instance's startup or have a proxy wait for a specific backend. Notices go only to groups explicitly listed in `onebot.allowed-group-ids`, plus `qq-official.allowed-group-openids` when `qq-official.allow-proactive-messages` is enabled. Setting `allow-all-groups: true` does not expand the notice audience.
 
 ## Announce proxy startup
 

@@ -2,7 +2,7 @@
 
 ShitBot 首次启动会在插件数据目录生成：
 
-- `config.yml`：语言选择、OneBot、转发、绑定、数据库、图片和背包配置；
+- `config.yml`：语言选择、更新、OneBot、转发、绑定、数据库、图片和背包配置；
 - `commands.yml`：TPS、QQ 快捷命令、高级图片模板群命令和代理—后端命令通道；
 - `lang/zh_CN.yml` 与 `lang/en_US.yml`：所有主要用户文本、内置指令别名和图片文字；
 - `templates/default.yml`：在线列表与背包图片的默认布局和配色。
@@ -12,6 +12,24 @@ ShitBot 首次启动会在插件数据目录生成：
 每次启动和 `/shitbot reload` 都会按当前版本的内置文件补全 `config.yml`、`commands.yml`、两个内置语言文件和默认图片主题，并把结果写回磁盘。整个文件被删除、文件为空、缺少键，或值写成 `key:` / `key: null` 时都会补齐。已有配置值、自定义键和 YAML 注释会保留；显式的 `false`、`0`、`""` 和 `[]` 不视为缺失，列表也不会按位置混入默认元素。内容完整时不重写文件；YAML 语法错误会报错并保留原文件。
 
 当前选用的自定义语言文件会从数据目录的 `lang/zh_CN.yml` 补齐，当前选用的图片主题会从 `templates/default.yml` 补齐；文件不存在时也会生成。补齐后的字段会成为该文件中可直接编辑的配置。高级图片模板的默认草稿恢复规则见[图片模板](/shitbot/image-templates.md#模板目录)。
+
+官方凭证、`bot.platform`（`onebot` / `qq-official` / `both`）、`bot.priority` / `bot.coordination` 双平台优先级与分工、`binding.login-platform` 与玩家覆盖规则，见[官方机器人与双平台绑定](/shitbot/qq-official.md)。原有 `onebot.commands` 开关由两个适配器共用。
+
+## 自动配置备份
+
+Spigot、BungeeCord、Velocity 和 Nukkit 都会自动将旧配置保存在插件数据目录的 `config-backups/`，无需开启额外配置：
+
+- 插件版本发生变化时，在首次加载、补全或迁移配置之前，备份已有的 `config.yml`、`commands.yml`，以及 `lang/`、`templates/` 中的所有 `.yml` / `.yaml` 文件，包括自定义语言和主题。首次使用此功能且已有配置时，也会先备份。
+- `/shitbot update` 在新 JAR 校验通过之后、替换当前 JAR 之前，备份同一组配置。代理联动更新中的每个后端也会独立备份；新版本启动时仍会保存启动前的配置，保留更新命令执行后可能发生的修改。
+- 自动补齐缺失键、填充 `null`、修复空文件或迁移旧版语言文本时，每次覆盖已有文件之前都会再备份该文件，即使插件版本没有变化。
+
+每份备份使用 `<时间>-<原因>-<唯一编号>/` 目录，并保留文件的原始内容、注释和相对路径。例如，整组备份中的主配置仍是 `<备份目录>/config.yml`，语言文件仍是 `<备份目录>/lang/zh_CN.yml`。日志会输出备份的完整目录；后续备份不会覆盖或自动清理历史备份，管理员可以直接与当前文件对比，再按需替换。
+
+首次安装或恢复已删除文件时，没有旧内容的文件不会生成空备份。同版本下正常启动或重载，如果配置完整且不需要迁移，也不会反复生成备份。`config-backups/last-version.txt` 用于识别版本变化，手动清理旧备份目录时应保留它。
+
+备份失败会停止对应配置写入或 JAR 替换，并记录错误。以 `.pending-` 开头的目录表示未完成的备份，不应当作完整快照恢复。需要恢复时，先停止服务器或代理，再将选定备份中的配置文件按原相对路径复制回插件数据目录；重新启动时仍会按当前版本执行配置补全。
+
+自动备份范围限于上述配置文件；数据库、高级模板目录 `image-templates/` 和自定义图片资源仍按[升级说明](/shitbot/updating.md)手动备份。
 
 ## 语言文件
 
@@ -25,6 +43,23 @@ language: "zh_CN"
 
 内置 `zh_CN.yml` 和 `en_US.yml` 会各自从插件内对应的语言文件补齐缺失文本。自定义语言缺少的键会从数据目录的 `zh_CN.yml` 补齐并保存，后续可直接翻译新增字段。必须保留 `%player%`、`%result%` 等占位符。Minecraft 文本支持 `&` 颜色代码。
 
+## 更新提示与自动更新
+
+在 `config.yml` 中配置：
+
+```yaml
+update:
+  notify: true
+  auto-update: false
+```
+
+- `update.notify`：是否在控制台和有 `shitbot.admin` 权限的管理员上线时提示发现新版本，默认 `true`。关闭后不会显示缓存中的版本提醒；手动更新回复和实际自动更新的结果、错误日志仍会保留。
+- `update.auto-update`：启动或 `/shitbot reload` 成功后，检查到可用新版本时是否自动下载更新，默认 `false`。自动更新沿用手动更新的 SHA-256、签名、JAR 校验和备份流程，完成后仍需正常重启生效。
+
+两个开关彼此独立，可以关闭提示并开启自动更新。两项都为 `false` 时，不会在启动或 reload 后自动检查 Release，仍可手动执行 `/shitbot update`。检查在后台执行，每次启动或成功 reload 触发一次，不定时轮询。
+
+BungeeCord 开启自动更新时，会沿用 `/shitbot update` 的流程，同时更新代理并联动 `backend-transport.endpoints` 中配置的 Spigot 后端。后端模式的 Spigot 继续由代理负责通知和分发，不独立检查 GitHub；后端本地的自动更新开关不阻止代理下发的更新请求。安装方式和旧版 JAR 清理规则见[升级与自动更新](/shitbot/updating.md)。
+
 ## 调试模式
 
 本地测试时可以在 `config.yml` 顶层开启：
@@ -33,9 +68,11 @@ language: "zh_CN"
 debug: true
 ```
 
-开启后会输出 OneBot 鉴权 token、发送给 QQ 的请求 JSON 和 QQ 返回的原始 JSON。启用高级图片模板时，只加载插件数据目录下的 `components/image-renderer/<版本>/ShitBotRenderer-<版本>.jar`，不会下载渲染组件。`<版本>` 取自 `custom-image-templates.component.version`，留空时使用当前平台插件版本。
+开启后会输出 OneBot token 是否已配置、发送给 QQ 的请求 JSON 和 QQ 返回的原始 JSON；日志会隐藏已配置的 token，连接日志不输出 URL 路径、用户信息或查询参数。QQ 官方适配器使用同一开关，以 `[debug] [QQ official]` 输出网关收发 JSON、HTTP 请求/响应与状态码、token 刷新状态、消息过滤原因和重连过程；ClientSecret、AccessToken、会话 ID、媒体凭据和上传地址会隐藏，图片 Base64 不会写入日志，过长的内容会截断。修改开关后执行 `/shitbot reload` 或重启服务生效。
 
-本地 JAR 仍会检查大小、组件服务入口和内嵌版本，但会跳过 SHA-256、`.sig` 和公钥校验；本地 JAR 缺失或无效时直接报错，不会回退到 Release 下载。调试结束后请关闭此选项，因为日志包含敏感 token 和消息内容。
+启用高级图片模板时，只加载插件数据目录下的 `components/image-renderer/<版本>/ShitBotRenderer-<版本>.jar`，不会下载渲染组件。`<版本>` 取自 `custom-image-templates.component.version`，留空时使用当前平台插件版本。
+
+本地 JAR 仍会检查大小、组件服务入口和内嵌版本，但会跳过 SHA-256、`.sig` 和公钥校验；本地 JAR 缺失或无效时直接报错，不会回退到 Release 下载。调试结束后请关闭此选项，因为消息内容仍可能包含绑定验证码等敏感信息。
 
 ### 从旧配置迁移文本
 
@@ -94,9 +131,9 @@ onebot:
       check-interval-seconds: 5
 ```
 
-- Spigot standalone 和 Nukkit-MOT：`target-server` 保持为空，在本实例启动并连接 OneBot 后通知。
+- Spigot standalone 和 Nukkit-MOT：`target-server` 保持为空，在本实例启动并连接机器人后通知。
 - BungeeCord/Velocity：留空时通知代理启动；填写代理配置中的子服名时，代理会持续检查该子服，首次可连接后通知。
-- 通知发送到全部 `allowed-group-ids`。
+- 通知发送到全部 `onebot.allowed-group-ids`，以及开启 `qq-official.allow-proactive-messages` 时的 `qq-official.allowed-group-openids`。
 
 具体配置示例、状态 ping 的含义和重载时的补发规则见[服务器启动提醒](/shitbot/startup-notices.md)。
 
@@ -150,7 +187,7 @@ forwarding:
 - `require-prefix: true` 时，只转发带指定前缀的消息。
 - `require-prefix: false` 时，转发所有非空消息。
 - `prefix` 末尾空格属于前缀的一部分；设为空字符串时会转发全部非空消息。
-- 游戏消息会发送到 `onebot.allowed-group-ids` 中的所有目标群。
+- 游戏消息会发送到 `onebot.allowed-group-ids`，以及开启 `qq-official.allow-proactive-messages` 时的 `qq-official.allowed-group-openids`。
 
 `media-mode` 可选：
 
@@ -305,3 +342,7 @@ YAML 多行消息应使用 `|`，并保持后续行缩进一致。不要删除�
 - BungeeCord/Velocity 到 Spigot 后端的认证通道。
 
 内置 TPS 与 `luckperms-editor` 的别名和回复模板位于语言文件；新增自定义快捷命令时，可以暂时在 `commands.yml` 中填写 `aliases`、`message` 和 `failed`，也可以在语言文件的 `console.shortcuts.<名称>` 下提供同名文本。命令配置见[命令与权限](/shitbot/commands.md)，代理通道见[代理与后端子服](/shitbot/proxy-backend.md)。
+
+## allowshitbot 群登记
+
+仅本群群主可发送 `allowshitbot`（或 `/allowshitbot`）将当前群加入白名单。官方机器人检查本条消息发送者的 `author.member_role=owner`，默认需 @机器人；OneBot 检查 `sender.role=owner`。管理员、普通成员、缺失或未知角色以及私聊均不能登记。成功保存后立即生效；这条权限不授予游戏指令。详见[群内登记白名单](/shitbot/qq-official.md#在群内登记白名单)。

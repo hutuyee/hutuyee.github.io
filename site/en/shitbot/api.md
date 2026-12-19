@@ -4,7 +4,7 @@
 
 ## Dependency and access
 
-Releases include a separate `ShitBotApi-<version>.jar` with checksum and signature files for developers. Do not put this JAR in the server's `plugins/` directory. You can also install the current API into your local Maven repository with `mvn -pl ShitBotApi install`.
+Releases include a separate `ShitBotApi-<version>.jar` with checksum and signature files for developers. Do not put this JAR in the server's `plugins/` directory. You can also install the current API into your local Maven repository with `mvn -pl :ShitBotApi -am install`.
 
 Install the matching API version into your Maven repository and use a `provided` dependency. Do not bundle the API or ShitBotCore inside your own plugin:
 
@@ -186,3 +186,7 @@ Unsuccessful outcomes have an empty `getImage()`, empty player/server strings, t
 - File export uses one on-demand worker and at most eight waiting tasks. The total accounted PNG bytes being written or queued are limited to 32 MiB; a single image exceeding that limit is also rejected. Export does not copy the full PNG. The worker exits after 30 idle seconds.
 - Cancelling a caller's Future neither cancels work shared by other calls nor releases capacity before the underlying operation finishes. Back off on overload instead of retrying indefinitely without delay.
 - Reloading or stopping completes old-API pending image/export Futures exceptionally. A file write that has already started may still finish replacing its target. Reacquire the API before making new calls. Previously obtained immutable results remain readable and can be encoded or saved through the new API.
+
+## Platform identities
+
+`getBindings(playerName)` returns both platform associations; legacy `getBinding` returns the first association (OneBot first when both exist). `PlayerBinding.getPlatform()` distinguishes `onebot`, `qq-official` and ownerless `whitelist`. Methods named `*Qq*` also accept the exact namespaced official identity; they never convert OpenIDs to QQ numbers. `issueBindingCode(playerName)` is an administrative operation for adding another association; callers must authorize the request and deliver the code privately. Removing a player removes both associations; removing an account preserves the other platform and rechecks admission before disconnecting.
