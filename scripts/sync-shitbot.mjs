@@ -56,6 +56,6 @@ for (const locale of locales) {
 }
 await mkdir(resolve(root, 'site/public/examples'), { recursive: true })
 await cp(resolve(source, 'examples/pixel-card'), resolve(root, 'site/public/examples/pixel-card'), { recursive: true })
-await mkdir(resolve(root, 'site/public/images/shitbot'), { recursive: true })
+await mkdir(resolve(root, 'site/public/assets/shitbot'), { recursive: true })
 await cp(resolve(repository, 'docs/assets/spark.png'), resolve(root, 'site/public/assets/shitbot/spark.png'))
 console.log('ShitBot 中英文文档与 README 中的 Spark 内容已同步，像素模板和 Spark 截图已复制到公开目录。')
