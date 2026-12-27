@@ -1,24 +1,45 @@
 # ShitForge
 
-Lightweight cross-version RPG forging plugin for **Minecraft 1.7.10 – 26.3** (Spigot / Paper / Purpur / Folia).
+ShitForge is a lightweight two-layer forging menu plugin for **Minecraft 1.7.10 – 26.3** (Spigot / Paper / Purpur / Folia). Players see every required material, owned count, and cost directly in the first menu's lore, then click to open that recipe's own crafting screen.
 
-- **Repository**: [ShitBot-Team/ShitForge](https://github.com/ShitBot-Team/ShitForge)
-- **Online tool**: [Open ShitForge Config Editor](./editor.md)
+- **Downloads & source**: [ShitBot-Team/ShitForge](https://github.com/ShitBot-Team/ShitForge)
+- **Visual tool**: [Open the ShitForge Online Config Editor](./editor.md)
 
-## Overview
+## Requirements
 
-| Category | Supported integrations |
-| --- | --- |
-| Item providers | `minecraft:` / `mc:`, `mm:` (MythicMobs 4/5), `ni:` (NeigeItems), `ia:` (ItemsAdder), `ox:` (Oraxen), `nx:` (Nexo), `mmo:` (MMOItems), `ce:` (CraftEngine), `sxi:` (SX-Item) |
-| Economy & placeholders | Vault (`cost.money`), PlayerPoints (`cost.points`), CoinsEngine (`cost.currencies`), PlaceholderAPI |
-| Performance & safety | Async config reload with immutable snapshot swap, single-pass material counting, disjoint material consumption, inventory & currency rollback, async audit logging |
-| Commands | `/forge`, `/forge open [id]`, `/forge reload`, `/forge check`, `/forge debug`, `/forge providers`, `/forge1..N` |
+- Server: Spigot, Paper, Purpur, or Folia (1.7.10 – 26.3) with a Java version supported by your server.
+- All item, economy, and placeholder plugins are **optional** — ShitForge enables each one automatically when present:
+  - **Item libraries**: MythicMobs (4.x / 5.x), NeigeItems, ItemsAdder, Oraxen, Nexo, MMOItems, CraftEngine, SX-Item
+  - **Economy**: Vault (works with XConomy, EssentialsX, CMI, etc.), PlayerPoints, CoinsEngine
+  - **Placeholders**: PlaceholderAPI
 
-## Using the online editor
+## First run
 
-Everything runs locally in your browser without uploading files:
+1. Drop `ShitForge-*.jar` into `plugins/` and start the server to generate the default files.
+2. Run `/forge providers` in game or console. Green names are active; gray names are not installed or disabled.
+3. Add your recipes and GUIs (the [online config editor](./editor.md) can generate and export a ready-to-use ZIP) into `plugins/ShitForge/`.
+4. Run `/forge check` to catch missing GUI files, invalid item IDs, or slot overlaps before players open the menu.
+5. Run `/forge reload`, then open `/forge` to test.
 
-1. Edit IDs, pagination, priority, currencies, output, and materials under **Recipe** (or import an existing `.yml`).
-2. Click the visual chest grid under **Recipe GUI** to assign slots with live overlap/bounds checks and color preview.
-3. Generate the first-layer menu under **Main GUI**.
-4. Save multiple recipes to the **Workspace** and export `shitforge-config.zip`. Extract into `plugins/ShitForge/`, then run `/forge check` and `/forge reload`.
+## Folder layout
+
+```text
+plugins/ShitForge/
+├─ config.yml         # Global settings, prefixes, and page commands
+├─ messages.yml       # Chat messages
+├─ gui/
+│  ├─ main.yml        # First-layer recipe list
+│  └─ forge-default.yml  # Default template for second-layer recipe menus
+├─ recipes/           # One .yml file per recipe
+├─ recipe-guis/       # Per-recipe GUI overrides (only write differences)
+└─ logs/              # Daily forge logs (successes, rollbacks, errors)
+```
+
+Remove the sample files `recipes/normal_upgrade_8.yml` and `recipe-guis/normal_upgrade_8.yml` before going live.
+
+## Next steps
+
+- Writing recipes, item IDs, and costs: [Recipes and items](./recipes.md)
+- Customizing menus, lore, placeholders, and page commands: [GUIs and configuration](./gui.md)
+- Commands, permissions, rollback behavior, and fixes: [Commands, permissions, and troubleshooting](./commands.md)
+- Build configs visually and export a ZIP: [Online config editor](./editor.md)

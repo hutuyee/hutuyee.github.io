@@ -12,7 +12,7 @@ function localizedTheme(english: boolean): DefaultTheme.Config {
     logo: { src: '/avatar.jpg', alt: text('H_aaa 的头像', "H_aaa's avatar") },
     nav: [
       item('ShitBot', 'ShitBot', '/shitbot/'),
-      item('ShitForge', 'ShitForge', '/shitforge/editor'),
+      item('ShitForge', 'ShitForge', '/shitforge/'),
       item('BiliMusicBridge', 'BiliMusicBridge', '/bilimusicbridge/'),
       item('AllMusic 音乐源', 'AllMusic sources', '/allmusic/'),
     ],
@@ -45,7 +45,10 @@ function localizedTheme(english: boolean): DefaultTheme.Config {
         ] },
       ],
       [link('/shitforge/')]: [{ text: 'ShitForge', items: [
-        item('介绍与概览', 'Overview', '/shitforge/'),
+        item('介绍与快速开始', 'Overview & quick start', '/shitforge/'),
+        item('配方与物品写法', 'Recipes and items', '/shitforge/recipes'),
+        item('界面与配置', 'GUIs and configuration', '/shitforge/gui'),
+        item('命令、权限与常见问题', 'Commands & troubleshooting', '/shitforge/commands'),
         item('在线配置编辑器', 'Online config editor', '/shitforge/editor'),
       ] }],
       [link('/bilimusicbridge/')]: [{ text: 'BiliMusicBridge', items: [
