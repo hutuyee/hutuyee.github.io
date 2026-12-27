@@ -30,6 +30,10 @@ features:
     details: Add QQ Music and Kugou to AllMusic to search and request songs from your preferred source.
     link: /en/allmusic/
     linkText: Read the music source docs
+  - title: ShitForge Online Editor
+    details: Visually edit RPG forging recipes, per-recipe GUIs, and main.yml in your browser with live checks and ZIP export.
+    link: /en/shitforge/editor
+    linkText: Open config editor
 ---
 
 ## Start here
@@ -41,6 +45,7 @@ features:
 | Place text and variables on your own image | [Pixel-coordinate templates](./shitbot/pixel-templates.md) |
 | Let livestream viewers request songs | [BiliMusicBridge quick start](./bilimusicbridge/index.md) |
 | Choose QQ Music or Kugou for AllMusic | [Music source installation](./allmusic/index.md) |
+| Visually edit ShitForge forging recipes | [ShitForge Online Config Editor](./shitforge/editor.md) |
 
 Settings and commands can differ between plugin versions. Read the project's release notes before downloading. Music plugins also require a compatible AllMusic version.
 

@@ -30,6 +30,10 @@ features:
     details: 给 AllMusic 加上 QQ 音乐和酷狗音乐，用你习惯的音乐源搜索和点歌。
     link: /allmusic/
     linkText: 阅读音乐源文档
+  - title: ShitForge 在线编辑器
+    details: 浏览器本地可视化编辑 RPG 锻造配方、单配方 GUI 与 main.yml，支持实时校验和一键打包 ZIP。
+    link: /shitforge/editor
+    linkText: 打开配置编辑器
 ---
 
 ## 从这里开始
@@ -41,6 +45,7 @@ features:
 | 用自己的图片放置文字与变量 | [像素坐标模板](./shitbot/pixel-templates.md) |
 | 让直播观众通过弹幕点歌 | [BiliMusicBridge 快速开始](./bilimusicbridge/index.md) |
 | 为 AllMusic 选择 QQ 音乐或酷狗 | [音乐源安装](./allmusic/index.md) |
+| 可视化编辑 ShitForge 锻造配方 | [ShitForge 在线配置编辑器](./shitforge/editor.md) |
 
 插件版本不同，配置和命令也可能有差别。下载时先看对应项目的 Release 说明；音乐插件还需要留意 AllMusic 的版本要求。
 
