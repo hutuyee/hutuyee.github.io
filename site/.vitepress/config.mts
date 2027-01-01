@@ -11,9 +11,15 @@ function localizedTheme(english: boolean): DefaultTheme.Config {
   return {
     logo: { src: '/avatar.jpg', alt: text('H_aaa 的头像', "H_aaa's avatar") },
     nav: [
-      item('ShitBotUltra', 'ShitBotUltra', '/shitbotultra/'),
-      item('ShitForge', 'ShitForge', '/shitforge/'),
-      item('ShitBot', 'ShitBot', '/shitbot/'),
+      {
+        text: text('Shit 屎系列', 'Shit Series'),
+        activeMatch: english ? '^/en/(shitbotultra|shitforge|shitbot)/' : '^/(shitbotultra|shitforge|shitbot)/',
+        items: [
+          item('ShitBotUltra', 'ShitBotUltra', '/shitbotultra/'),
+          item('ShitForge', 'ShitForge', '/shitforge/'),
+          item('ShitBot（旧版）', 'ShitBot (Classic)', '/shitbot/'),
+        ],
+      },
       item('BiliMusicBridge', 'BiliMusicBridge', '/bilimusicbridge/'),
       item('AllMusic 音乐源', 'AllMusic sources', '/allmusic/'),
     ],
