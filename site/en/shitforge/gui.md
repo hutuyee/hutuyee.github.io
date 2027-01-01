@@ -1,33 +1,38 @@
-# GUIs and Configuration
+# GUIs, Language, and Config
 
-ShitForge uses two configurable layers:
+Layouts, text, colors, and chat messages live in YAML files saved as UTF-8. Run `/forge reload` after editing. The menu has two layers: `gui/main.yml` for the recipe list, `gui/forge-default.yml` for the default single-recipe layout, and `recipe-guis/<id>.yml` for per-recipe overrides.
 
-- **First layer (`gui/main.yml`)**: recipe list showing required materials, owned counts, and costs right in each icon's lore.
-- **Second layer (`gui/forge-default.yml` + `recipe-guis/<id>.yml`)**: per-recipe crafting screen. Put shared defaults in `forge-default.yml` and only override what differs in each recipe's GUI file.
+You can also lay slots out visually in the [online config editor](./editor.md).
 
-Use the [online config editor](./editor.md) to click slots, preview colors, and export YAML files.
+## Slot numbers
 
-## Slot syntax
+Chest slots count left-to-right, top-to-bottom from `0`:
 
-Chest slots count left-to-right, top-to-bottom starting from `0`:
+```text
+Row 1:  0   1   2   3   4   5   6   7   8
+Row 2:  9  10  11  12  13  14  15  16  17
+Row 3: 18  19  20  21  22  23  24  25  26   (3-row end)
+Row 4: 27  28  29  30  31  32  33  34  35   (4-row end)
+Row 5: 36  37  38  39  40  41  42  43  44   (5-row end)
+Row 6: 45  46  47  48  49  50  51  52  53   (6-row end)
+```
 
-- 3 rows: `0–26`
-- 4 rows: `0–35`
-- 5 rows: `0–44`
-- 6 rows: `0–53`
-
-`slots`, `recipe-slots`, and `materials.slots` accept comma-separated numbers and ranges:
+`recipe-slots`, `custom-items.<name>.slots`, and `slots` under `materials` accept commas and ranges:
 
 ```yaml
+# gui/main.yml
 recipe-slots: "10-16,19-25,28-34,37-43"
-materials.slots: "11-15"
+
+# recipe-guis/<id>.yml
+materials:
+  slots: "11-15"
 ```
 
 Supported button `action` values: `forge`, `back`, `previous`, `next`, `close`, and `none`.
 
-## Overriding a single recipe GUI
+## Per-recipe override
 
-To give one recipe a 4-row layout while leaving others on the 5-row default, create `recipe-guis/flame_sword.yml` with only the differences:
+To give `flame_sword` a 4-row layout while leaving others on the 5-row default, write only the differences in `recipe-guis/flame_sword.yml`:
 
 ```yaml
 rows: 4
@@ -47,7 +52,7 @@ forge-button:
   item: "minecraft:ANVIL"
   name: "&aForge now"
 
-# Default template places back-button at slot 36, which is outside a 4-row menu (0-35).
+# Default back-button is slot 36, which is out of range for 4 rows (0-35)
 back-button:
   slot: 27
 
@@ -59,19 +64,15 @@ custom-items:
     action: none
 ```
 
-## Button items, versions, and colors
+## Buttons and version differences
 
-- **`lore` vs `append-lore`**: `lore` replaces the item's original lore; `append-lore` keeps it and adds lines below.
-- **Omitting `name`**: keeps the item library's original display name.
-- **`data:` / `durability:` vs `custom-model-data:`**:
-  - `data:` (or `durability:`) sets legacy variants on 1.7.10 – 1.12.2. On 1.13+, `item: "minecraft:STAINED_GLASS_PANE"` with `data: 7` also resolves to gray stained glass automatically.
-  - `custom-model-data:` applies on 1.14+ and is ignored safely on older versions.
-- **Colors**: `&` codes work on all versions; `&#RRGGBB` hex colors work on 1.16+ (including 26.x).
-- **Title length**: titles on 1.7.10 – 1.13.2 are limited to 32 characters and are clipped safely; 1.14+ has no 32-character cap.
+`lore:` replaces the item's original lore; `append-lore:` keeps it and adds lines underneath. Omitting `name:` keeps the original name.
+
+On buttons or `custom-items` entries: `data:` (or `durability:`) sets 1.7.10 – 1.12.2 variants, and on 1.13+ `item: "minecraft:STAINED_GLASS_PANE"` with `data: 7` also resolves to gray stained glass; `custom-model-data:` applies on 1.14+ and is ignored on older versions.
+
+Classic `&` color codes work everywhere, and `&#RRGGBB` hex colors work on 1.16+ (including 26.x). Titles on 1.7.10 – 1.13.2 are capped at 32 characters and clipped safely; 1.14+ has no cap.
 
 ## Placeholders
-
-### Menu and recipe placeholders
 
 | Placeholder | Meaning |
 | --- | --- |
@@ -82,44 +83,45 @@ custom-items:
 | `{priority}` | Priority within the page |
 | `{money}` / `{balance}` / `{money-status}` | Vault cost / balance / status |
 | `{points}` / `{points-balance}` / `{points-status}` | PlayerPoints cost / balance / status |
-| `{materials}` | Put on its own line in `gui/main.yml` `recipe-icon.append-lore` to expand every material |
-| `{currencies}` | Put on its own line in `gui/main.yml` `recipe-icon.append-lore` to expand every currency |
+| `{materials}` | Put on its own line in `gui/main.yml` `recipe-icon.append-lore` to expand all materials |
+| `{currencies}` | Put on its own line in `gui/main.yml` `recipe-icon.append-lore` to expand all currencies |
 
-### Material and currency line placeholders
+Line formats live under `recipe-icon:` in `gui/main.yml` (status labels for `{status}`, `{money-status}`, and `{points-status}` are set right next to them via `material-enough`, `material-missing`, `money-enough`, `money-missing`, etc.):
 
-- `material-line` (first layer): `{status}`, `{material_name}`, `{required}`, `{owned}`, `{missing}`
-- `currency-line` (first layer): `{status}`, `{currency}`, `{cost}`, `{balance}`
-- `materials.append-lore` (second layer): `{material_name}`, `{required}`, `{owned}`, `{missing}`, `{material-status}`
+```yaml
+recipe-icon:
+  material-line: "&7- {status} &f{material_name} &8x&f{required} &7(have {owned})"
+  currency-line: "&7- {status} &f{currency} &6{cost} &7(bal {balance})"
+```
 
-### PlaceholderAPI
+- `material-line`: `{status}`, `{material_name}`, `{required}`, `{owned}`, `{missing}`
+- `currency-line`: `{status}`, `{currency}`, `{cost}`, `{balance}`
+- Second-layer `materials.append-lore`: `{material_name}`, `{required}`, `{owned}`, `{missing}`, `{material-status}` (labels set via sibling `enough` / `missing`)
 
-When PlaceholderAPI is installed, `%...%` placeholders work in titles, item names, lore, and messages. ShitForge also exposes:
+With PlaceholderAPI installed, `%...%` placeholders work across titles, names, lore, and messages. ShitForge exposes `%shitforge_recipe_count%`, `%shitforge_max_page%`, and `%shitforge_recipe_exists_<id>%`.
 
-| Placeholder | Meaning |
-| --- | --- |
-| `%shitforge_recipe_count%` | Number of enabled recipes |
-| `%shitforge_max_page%` | Highest enabled page number |
-| `%shitforge_recipe_exists_<id>%` | Whether the recipe exists and is enabled (`true` / `false`) |
+## Languages and messages
 
-## Dynamic fixed-page commands
+Chat messages, check reports, and GUI fallback labels live in `plugins/ShitForge/lang/` (`zh_CN.yml` and `en_US.yml` built in). Set `settings.lang: "en_US"` in `config.yml` and run `/forge reload` to switch to English. To add another language, copy a file, rename and translate it; missing keys fall back to the default language. Legacy `messages.yml` is still read for missing keys with a reminder to migrate.
 
-ShitForge automatically registers `/forge1`..`/forgeN` (aliases `/dz1`..`/dzN`) based on the highest enabled `page`. Opening a fixed page hides previous/next buttons and returns players to that same page when clicking **Back** inside a recipe menu.
+## Fixed-page commands
 
-## `config.yml` options
+ShitForge registers `/forge1`..`/forgeN` (aliases `/dz1`..`/dzN`) based on the highest enabled `page`. Fixed pages hide previous/next arrows and return players to the same page after clicking Back.
+
+## Common `config.yml` keys
 
 | Key | Default | Description |
 | --- | --- | --- |
-| `settings.require-empty-slot` | `true` | When `true`, requires enough completely empty main-inventory slots. When `false`, allows crafting if freed material slots or existing stack room fit the output. |
-| `settings.transaction-lock` | `true` | Blocks double-click / rapid duplicate crafts per player. |
-| `settings.show-owned-materials` | `true` | Count player materials when opening menus. |
-| `settings.show-balance` | `true` | Show economy balances in menus. |
-| `hooks.placeholderapi` | `true` | Toggle PlaceholderAPI expansion inside menus and messages. |
-| `reload.async` | `true` | Read and parse YAML in the background during `/forge reload`. |
-| `audit-log.enabled` | `true` | Write successes, rollbacks, and errors to `plugins/ShitForge/logs/forge-yyyy-MM-dd.log`. |
-| `page-debug.enabled` | `false` | Print parsed `page` and `priority` summaries on reload for debugging. |
-| `page-commands.enabled` | `true` | Auto-register `/forge1`..`/forgeN`. |
-| `page-commands.command-format` | `"forge{page}"` | Must include `{page}` when there is more than 1 page. |
-| `page-commands.alias-formats` | `["dz{page}"]` | Alias formats; set to `[]` to disable. |
-| `page-commands.permission-format` | `""` | Leave blank to require only `shitforge.use`, or set e.g. `"shitforge.page.{page}"`. |
-
-Edit all chat messages in `plugins/ShitForge/messages.yml`.
+| `settings.lang` | `"zh_CN"` | Language file under `lang/<name>.yml` |
+| `settings.require-empty-slot` | `true` | `true` requires empty main-inventory slots; `false` also counts space freed by consumed materials or partial stacks |
+| `settings.transaction-lock` | `true` | Blocks double-click duplicate crafts for the same player |
+| `settings.show-owned-materials` | `true` | Count owned materials when opening menus |
+| `settings.show-balance` | `true` | Display economy balances inside menus |
+| `hooks.placeholderapi` | `true` | Toggle PlaceholderAPI expansion |
+| `reload.async` | `true` | Read YAML in the background during `/forge reload` |
+| `audit-log.enabled` | `true` | Write forge logs to `plugins/ShitForge/logs/forge-yyyy-MM-dd.log` |
+| `page-debug.enabled` | `false` | Log parsed `page` and `priority` values on reload |
+| `page-commands.enabled` | `true` | Auto-register `/forge1`..`/forgeN` |
+| `page-commands.command-format` | `"forge{page}"` | Must include `{page}` with more than 1 page; don't set it to `"forge"` even with 1 page |
+| `page-commands.alias-formats` | `["dz{page}"]` | Alias formats; set to `[]` to disable |
+| `page-commands.permission-format` | `""` | Blank requires only `shitforge.use`; e.g. `"shitforge.page.{page}"` |

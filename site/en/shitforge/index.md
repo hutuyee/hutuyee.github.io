@@ -1,45 +1,36 @@
 # ShitForge
 
-ShitForge is a lightweight two-layer forging menu plugin for **Minecraft 1.7.10 – 26.3** (Spigot / Paper / Purpur / Folia). Players see every required material, owned count, and cost directly in the first menu's lore, then click to open that recipe's own crafting screen.
+ShitForge supports Minecraft 1.7.10 – 26.3 (Spigot, Paper, Purpur, and Folia). Downloads are on [Releases](https://github.com/ShitBot-Team/ShitForge/releases), source is on [ShitBot-Team/ShitForge](https://github.com/ShitBot-Team/ShitForge), and you can edit configs visually in the [online config editor](./editor.md).
 
-- **Downloads & source**: [ShitBot-Team/ShitForge](https://github.com/ShitBot-Team/ShitForge)
-- **Visual tool**: [Open the ShitForge Online Config Editor](./editor.md)
+## Setup
 
-## Requirements
+1. Put `ShitForge-*.jar` into `plugins/` and start the server once to generate default files and a sample recipe.
+2. Run `/forge providers`. Green means the plugin is active; gray means it is missing or disabled (all item, economy, and placeholder hooks are optional).
+3. Put your recipes and GUI files into `plugins/ShitForge/`, run `/forge check` to catch mistakes, run `/forge reload`, and test with `/forge`.
 
-- Server: Spigot, Paper, Purpur, or Folia (1.7.10 – 26.3) with a Java version supported by your server.
-- All item, economy, and placeholder plugins are **optional** — ShitForge enables each one automatically when present:
-  - **Item libraries**: MythicMobs (4.x / 5.x), NeigeItems, ItemsAdder, Oraxen, Nexo, MMOItems, CraftEngine, SX-Item
-  - **Economy**: Vault (works with XConomy, EssentialsX, CMI, etc.), PlayerPoints, CoinsEngine
-  - **Placeholders**: PlaceholderAPI
-
-## First run
-
-1. Drop `ShitForge-*.jar` into `plugins/` and start the server to generate the default files.
-2. Run `/forge providers` in game or console. Green names are active; gray names are not installed or disabled.
-3. Add your recipes and GUIs (the [online config editor](./editor.md) can generate and export a ready-to-use ZIP) into `plugins/ShitForge/`.
-4. Run `/forge check` to catch missing GUI files, invalid item IDs, or slot overlaps before players open the menu.
-5. Run `/forge reload`, then open `/forge` to test.
+Remove the sample files `recipes/normal_upgrade_8.yml` and `recipe-guis/normal_upgrade_8.yml` before going live.
 
 ## Folder layout
 
 ```text
 plugins/ShitForge/
-├─ config.yml         # Global settings, prefixes, and page commands
-├─ messages.yml       # Chat messages
+├─ config.yml            # Global settings, prefixes, language, and page commands
+├─ lang/
+│  ├─ zh_CN.yml          # Simplified Chinese messages
+│  └─ en_US.yml          # English messages (add your own language file here)
 ├─ gui/
-│  ├─ main.yml        # First-layer recipe list
-│  └─ forge-default.yml  # Default template for second-layer recipe menus
-├─ recipes/           # One .yml file per recipe
-├─ recipe-guis/       # Per-recipe GUI overrides (only write differences)
-└─ logs/              # Daily forge logs (successes, rollbacks, errors)
+│  ├─ main.yml           # First layer: recipe list
+│  └─ forge-default.yml  # Second layer: shared layout for single-recipe menus
+├─ recipes/              # One .yml file per recipe
+├─ recipe-guis/          # Per-recipe GUI overrides (only write differences)
+└─ logs/                 # Daily forge logs (successes, rollbacks, errors)
 ```
 
-Remove the sample files `recipes/normal_upgrade_8.yml` and `recipe-guis/normal_upgrade_8.yml` before going live.
+If you are upgrading from an older version, messages moved from `messages.yml` into `lang/`. An existing `messages.yml` is still read as a fallback for missing keys with a console warning; switch to `lang/en_US.yml` or `lang/zh_CN.yml` when convenient.
 
-## Next steps
+## Docs
 
-- Writing recipes, item IDs, and costs: [Recipes and items](./recipes.md)
-- Customizing menus, lore, placeholders, and page commands: [GUIs and configuration](./gui.md)
-- Commands, permissions, rollback behavior, and fixes: [Commands, permissions, and troubleshooting](./commands.md)
-- Build configs visually and export a ZIP: [Online config editor](./editor.md)
+- Recipes, item IDs, and costs: [Recipes and items](./recipes.md)
+- Slots, languages, placeholders, and `config.yml`: [GUIs, language, and config](./gui.md)
+- Commands, permissions, rollback, and fixes: [Commands and troubleshooting](./commands.md)
+- Visual editor with ZIP export: [Online config editor](./editor.md)

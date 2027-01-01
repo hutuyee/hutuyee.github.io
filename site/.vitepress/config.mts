@@ -11,12 +11,31 @@ function localizedTheme(english: boolean): DefaultTheme.Config {
   return {
     logo: { src: '/avatar.jpg', alt: text('H_aaa 的头像', "H_aaa's avatar") },
     nav: [
-      item('ShitBot', 'ShitBot', '/shitbot/'),
+      item('ShitBotUltra', 'ShitBotUltra', '/shitbotultra/'),
       item('ShitForge', 'ShitForge', '/shitforge/'),
+      item('ShitBot', 'ShitBot', '/shitbot/'),
       item('BiliMusicBridge', 'BiliMusicBridge', '/bilimusicbridge/'),
       item('AllMusic 音乐源', 'AllMusic sources', '/allmusic/'),
     ],
     sidebar: {
+      [link('/shitbotultra/')]: [
+        { text: text('开始使用', 'Getting started'), items: [
+          item('介绍与选型', 'Overview & which to pick', '/shitbotultra/'),
+          item('安装与快速上手', 'Installation & quick start', '/shitbotultra/installation'),
+          item('网页后台怎么用', 'WebUI guide', '/shitbotultra/webui'),
+          item('接入机器人', 'Connecting bots', '/shitbotultra/bots'),
+          item('Minecraft 服务端插件', 'Minecraft plugins', '/shitbotultra/minecraft'),
+        ] },
+        { text: text('玩法与扩展', 'Features & add-ons'), items: [
+          item('图片卡片与模板', 'Image cards & templates', '/shitbotultra/rendering'),
+          item('定时任务与小插件', 'Tasks & small plugins', '/shitbotultra/tasks-and-plugins'),
+          item('和 AstrBot 一起用', 'Using with AstrBot', '/shitbotultra/astrbot'),
+        ] },
+        { text: text('维护与开发', 'Updates & devs'), items: [
+          item('更新、能力与限制', 'Updates, features & limits', '/shitbotultra/updates-and-limits'),
+          item('开发者文档入口', 'Developer docs', '/shitbotultra/developers'),
+        ] },
+      ],
       [link('/shitbot/')]: [
         { text: text('开始使用', 'Getting started'), items: [
           item('ShitBot 文档', 'ShitBot documentation', '/shitbot/'),
@@ -47,7 +66,7 @@ function localizedTheme(english: boolean): DefaultTheme.Config {
       [link('/shitforge/')]: [{ text: 'ShitForge', items: [
         item('介绍与快速开始', 'Overview & quick start', '/shitforge/'),
         item('配方与物品写法', 'Recipes and items', '/shitforge/recipes'),
-        item('界面与配置', 'GUIs and configuration', '/shitforge/gui'),
+        item('界面、语言与配置', 'GUIs, language & config', '/shitforge/gui'),
         item('命令、权限与常见问题', 'Commands & troubleshooting', '/shitforge/commands'),
         item('在线配置编辑器', 'Online config editor', '/shitforge/editor'),
       ] }],
@@ -90,7 +109,7 @@ function localizedTheme(english: boolean): DefaultTheme.Config {
 export default defineConfig({
   lang: 'zh-CN',
   title: 'H_aaa 插件文档',
-  description: 'ShitBot、BiliMusicBridge 和 AllMusic 音乐源的使用说明：安装、配置、常见问题和开发接口。',
+  description: 'ShitBotUltra、ShitForge、ShitBot、BiliMusicBridge 和 AllMusic 音乐源的使用说明：安装、配置、常见问题和开发入口。',
   base: '/docs/',
   outDir: fileURLToPath(new URL('../../docs', import.meta.url)),
   cleanUrls: false,
@@ -101,7 +120,7 @@ export default defineConfig({
       lang: 'zh-CN',
       link: '/',
       title: 'H_aaa 插件文档',
-      description: 'ShitBot、BiliMusicBridge 和 AllMusic 音乐源的使用说明：安装、配置、常见问题和开发接口。',
+      description: 'ShitBotUltra、ShitForge、ShitBot、BiliMusicBridge 和 AllMusic 音乐源的使用说明：安装、配置、常见问题和开发入口。',
       themeConfig: localizedTheme(false),
     },
     en: {
@@ -109,7 +128,7 @@ export default defineConfig({
       lang: 'en',
       link: '/en/',
       title: 'H_aaa Plugin Docs',
-      description: 'Guides for ShitBot, BiliMusicBridge, and AllMusic sources: installation, configuration, troubleshooting, and plugin APIs.',
+      description: 'Plain-language guides for ShitBotUltra, ShitForge, ShitBot, BiliMusicBridge, and AllMusic sources.',
       themeConfig: localizedTheme(true),
     },
   },

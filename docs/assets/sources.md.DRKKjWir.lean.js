@@ -1,0 +1,1 @@
+import{_ as r,o as e,c as a,am as o}from"./chunks/framework.vmZM4IMd.js";const B=JSON.parse('{"title":"关于文档","description":"","frontmatter":{},"headers":[],"relativePath":"sources.md","filePath":"sources.md"}'),i={name:"sources.md"};function h(l,t,u,d,s,n){return e(),a("div",null,[...t[0]||(t[0]=[o("",8)])])}const b=r(i,[["render",h]]);export{B as __pageData,b as default};

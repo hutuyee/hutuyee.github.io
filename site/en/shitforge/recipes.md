@@ -1,29 +1,28 @@
 # Recipes and Items
 
-Place one `.yml` file per recipe inside `plugins/ShitForge/recipes/`. After editing, run `/forge check` and then `/forge reload`.
+Each recipe is a `.yml` file inside `plugins/ShitForge/recipes/`. After editing, run `/forge check` and then `/forge reload`. If you prefer not to edit YAML by hand, use the [online config editor](./editor.md).
 
-If you prefer not to edit YAML by hand, use the [online config editor](./editor.md) to import existing files, make changes, and export them.
-
-## Supported item syntax
+## Item IDs
 
 | Source | Prefix | Example |
 | --- | --- | --- |
-| Vanilla | `minecraft:`, `mc:`, or bare name | `minecraft:IRON_SWORD`, `minecraft:STAINED_GLASS_PANE:7`, `minecraft:GRAY_STAINED_GLASS_PANE` |
-| MythicMobs (4.x / 5.x) | `mm:` or `mm-` | `mm:ThunderBlade` |
+| Vanilla | `minecraft:`, `mc:`, or plain material name | `minecraft:IRON_SWORD`, `minecraft:GRAY_STAINED_GLASS_PANE`, `minecraft:STAINED_GLASS_PANE:7` |
+| MythicMobs (4.x / 5.x) | `mm:` or `mm-` | `mm:StormGuardBlade` |
 | NeigeItems | `ni:` or `ni-` | `ni:AncientWood` |
 | ItemsAdder | `ia:` or `itemsadder:` | `ia:myitems:ruby_sword` |
 | Oraxen | `ox:` or `oraxen:` | `ox:mythril_sword` |
 | Nexo | `nx:` or `nexo:` | `nx:ember_axe` |
-| MMOItems | `mmo:` or `mmoitems:` | `mmo:SWORD:FIRE_BLADE` (**always include `TYPE:ID`**) |
+| MMOItems | `mmo:` or `mmoitems:` | `mmo:SWORD:FIRE_BLADE` (`TYPE:ID` required) |
 | CraftEngine | `ce:` or `craftengine:` | `ce:my_pack:jade_gem` |
 | SX-Item | `sxi:` or `sxitem:` | `sxi:frost_bow` |
 
-- Vanilla names are mapped both ways: `STAINED_GLASS_PANE:7` and `GRAY_STAINED_GLASS_PANE` both work on 1.7.10 – 1.12.2 and 1.13 – 26.3.
-- Material matching checks the item plugin's real ID rather than display name, so renaming or appending lore does not break deduction.
-- Not sure what an item in your hand matches? Hold it and run `/forge debug`.
-- Prefixes can be customized under `providers` in `config.yml`; defaults stay active if removed.
+Old and new vanilla material names both work across versions (`STAINED_GLASS_PANE:7` and `GRAY_STAINED_GLASS_PANE` both resolve to gray stained glass). Matching uses the item library's own identity rather than just display name, so renaming items or adding lore won't break checks. Hold an item in your main hand and run `/forge debug` if you aren't sure what ID it matches.
 
-## Complete example
+Prefixes can be changed under `providers` in `config.yml`; deleting them keeps the defaults above.
+
+## Example recipe
+
+Save as `plugins/ShitForge/recipes/flame_sword.yml` (UTF-8):
 
 ```yaml
 id: flame_sword
@@ -33,25 +32,26 @@ priority: 10
 permission: ""
 
 display:
-  # Omit item to reuse the output as the list icon
-  name: "&6Flame Blade"
+  # Omit item to reuse the crafted output as the list icon
+  name: "&6Flame Sword"
   append-lore:
-    - "&8Tier II weapon"
+    - "&8Upgraded weapon"
 
 cost:
   money: 500
   # Optional: PlayerPoints
   # points: 20
-  # Optional: other currencies such as CoinsEngine ("provider:currency_id")
+  # Optional: CoinsEngine or other currencies ("provider:currency_id")
   # currencies:
   #   coinsengine:gems: 5
 
 materials:
-  - item: "ni:AncientWood"
+  - item: "minecraft:IRON_INGOT"
     amount: 4
+    display-name: "&fIron Ingot"
+  - item: "ni:AncientWood"
+    amount: 2
     display-name: "&aAncient Wood"
-  - item: "mm:RoughIron"
-    amount: 8
   - item: "mmo:MATERIAL:FIRE_ESSENCE"
     amount: 2
 
@@ -66,29 +66,24 @@ sound:
 gui-file: "flame_sword.yml"
 ```
 
-## Field reference
+## Fields
 
 | Field | Required | Notes |
 | --- | --- | --- |
-| `id` | No | Unique recipe ID. Defaults to the filename without `.yml`. If two files share an ID, the later filename wins. |
-| `enabled` | No | Set to `false` to hide and disable the recipe. |
+| `id` | No | Unique recipe ID; defaults to filename without `.yml`. If duplicated, the later filename wins. |
+| `enabled` | No | Set to `false` to temporarily disable the recipe. |
 | `page` | No | Page number starting at `1`. The highest enabled `page` controls total pages and `/forge1`..`/forgeN`. |
-| `priority` | No | Sort order within a page (smaller first; ties break by ID). Legacy `sort` still works. |
-| `permission` | No | Leave blank for everyone. When a player lacks permission, that slot stays empty instead of shifting later recipes forward. |
-| `display.item` | No | Custom icon shown in the first menu only; does not change the crafted item. |
-| `display.name` | No | Overrides the icon name in the first menu; omit to keep the original item name. |
-| `display.append-lore` | No | Appends lines to the list icon only; never modifies the item players receive. |
-| `cost.money` | No | Vault currency cost (works with XConomy, EssentialsX, CMI, etc.). |
-| `cost.points` | No | PlayerPoints cost (whole integers). |
-| `cost.currencies` | No | Extra currencies such as `coinsengine:gems: 5`. Duplicate entries (for example `cost.money` plus `cost.currencies.vault`) are merged into a single charge. |
-| `materials` | No | Duplicate material IDs are summed automatically. `display-name` affects display only, never matching. |
-| `output.item` / `output.amount` | **Yes** | Crafted item and amount. Amounts above max stack size are split across stacks. |
-| `sound.success` / `sound.fail` | No | Format `SOUND:volume:pitch`. Leave blank to disable. Unknown sound names on older/newer versions are ignored safely. |
-| `gui-file` | No | Filename under `recipe-guis/`. Defaults to `<id>.yml`. You may omit `.yml`. |
+| `priority` | No | Order on the page; smaller numbers come first, ties break by ID. Legacy `sort` still works. |
+| `permission` | No | Blank allows everyone. Players without permission won't see it (the slot stays empty; later recipes don't shift forward). |
+| `display.item` | No | Changes only the list icon, not the item given to the player. |
+| `display.name` | No | Overrides the list icon name; omit to keep the original name. |
+| `display.append-lore` | No | Adds lines under the list icon's original lore without changing the output. |
+| `cost.money` | No | Vault balance cost (XConomy, EssentialsX, CMI, etc.). |
+| `cost.points` | No | PlayerPoints cost (whole numbers). |
+| `cost.currencies` | No | Extra currencies as `"provider:currency_id": amount` (e.g. `coinsengine:gems: 5`). Use `cost.money` for Vault; `vault: amount` also merges into one charge. |
+| `materials` | No | Required items. Duplicate lines for the same item are summed; `display-name` is visual only. |
+| `output.item` / `output.amount` | Yes | Output item and quantity. Amounts above max stack size split across stacks automatically. |
+| `sound.success` / `sound.fail` | No | `SOUND:volume:pitch` using your server version's Bukkit sound names. Blank disables sound; missing sounds on older versions are skipped. |
+| `gui-file` | No | File under `recipe-guis/`, defaulting to `<id>.yml` (`.yml` optional). You can omit the file entirely to use `gui/forge-default.yml`. |
 
-## Practical tips
-
-- **Split menus by class or tier**: put warrior recipes on `page: 1`, mage recipes on `page: 2`, and set `page-commands.permission-format: "shitforge.page.{page}"` so `/forge1` and `/forge2` have separate permissions.
-- **Mix item plugins freely**: one recipe can consume `ni:`, `mm:`, `ia:`, `mmo:`, and vanilla items together.
-- **Safe overlapping requirements**: if a recipe asks for both a custom sword and a plain iron sword, the custom item is matched and consumed first so it won't be eaten by the vanilla requirement.
-- **Free crafting**: set `cost.money: 0` or omit `cost`.
+To split pages by class or tier, assign different `page` values and set `page-commands.permission-format: "shitforge.page.{page}"` in `config.yml`. One recipe can mix vanilla and multiple custom item libraries; custom items are matched before vanilla ones so RPG gear isn't consumed as a plain item. Set `cost.money: 0` or remove `cost:` for free crafting.
