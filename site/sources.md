@@ -1,6 +1,6 @@
 # 关于文档
 
-这里整理了我几个 Minecraft 插件和工具的使用说明：ShitBotUltra、ShitForge、旧版 ShitBot、BiliMusicBridge，以及 AllMusic 的 QQ 音乐和酷狗音乐源。装哪个，就从哪个的首页开始看。
+这里整理了我几个 Minecraft 插件和工具的使用说明：ShitBotUltra、ShitForge、ShitBot、BiliMusicBridge，以及 AllMusic 的 QQ 音乐和酷狗音乐源。装哪个，就从哪个的首页开始看。
 
 ## 项目地址
 
@@ -12,7 +12,7 @@
 | ShitBotUltra Minecraft 插件 | [ShitBot-Team/ShitBotUltra-Minecraft](https://github.com/ShitBot-Team/ShitBotUltra-Minecraft) |
 | ShitBotUltra AstrBot 插件 | [ShitBot-Team/astrbot_plugin_shitbotultra](https://github.com/ShitBot-Team/astrbot_plugin_shitbotultra) |
 | ShitForge | [ShitBot-Team/ShitForge](https://github.com/ShitBot-Team/ShitForge) |
-| 旧版 ShitBot | [hutuyee/ShitBot](https://github.com/hutuyee/ShitBot) |
+| ShitBot | [hutuyee/ShitBot](https://github.com/hutuyee/ShitBot) |
 | BiliMusicBridge | [hutuyee/BiliMusicBridge](https://github.com/hutuyee/BiliMusicBridge) |
 | QQMusic 音乐源 | [hutuyee/AllMusic_QQMusic](https://github.com/hutuyee/AllMusic_QQMusic) |
 | Kugou 音乐源 | [hutuyee/AllMusic_Kugou](https://github.com/hutuyee/AllMusic_Kugou) |

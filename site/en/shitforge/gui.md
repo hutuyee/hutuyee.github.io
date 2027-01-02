@@ -98,11 +98,26 @@ recipe-icon:
 - `currency-line`: `{status}`, `{currency}`, `{cost}`, `{balance}`
 - Second-layer `materials.append-lore`: `{material_name}`, `{required}`, `{owned}`, `{missing}`, `{material-status}` (labels set via sibling `enough` / `missing`)
 
-With PlaceholderAPI installed, `%...%` placeholders work across titles, names, lore, and messages. ShitForge exposes `%shitforge_recipe_count%`, `%shitforge_max_page%`, and `%shitforge_recipe_exists_<id>%`.
+## PlaceholderAPI Placeholders
+
+When PlaceholderAPI is installed and enabled, ShitForge automatically registers the `shitforge` expansion (`persist = true`, so `/papi reload` won't unregister it). **All placeholders are global and do not require a player** (they work in consoles, holograms, and scoreboards).
+
+| Placeholder | Return type | Description | Case sensitivity | Example |
+| --- | --- | --- | --- | --- |
+| `%shitforge_recipe_count%` | Integer string | Number of currently **enabled** recipes (`enabled: false` excluded) | Case-insensitive | `1` |
+| `%shitforge_max_page%` | Integer string | Highest `page` among enabled recipes (minimum `1` when none enabled) | Case-insensitive | `1` |
+| `%shitforge_recipe_exists_<id>%` | `true` / `false` | Whether the recipe ID exists and is enabled (`false` if missing or disabled) | Prefix and `<id>` are case-sensitive | `%shitforge_recipe_exists_normal_upgrade_8%` → `true` |
+
+Notes:
+- Values reflect `/forge reload` immediately without restarting.
+- Unknown `%shitforge_...%` parameters return `null` (leaving the placeholder text intact).
+- Before configuration finishes loading, an empty string is returned.
+- `hooks.placeholderapi` in `config.yml` only controls whether ShitForge parses `%...%` placeholders inside its own titles, names, lore, and messages; the `%shitforge_*%` expansion registers whenever PlaceholderAPI is installed.
+- Third-party PlaceholderAPI placeholders (such as `%player_name%` and `%vault_eco_balance%`) can be used directly in titles, names, lore, and `lang/*.yml` messages.
 
 ## Languages and messages
 
-Chat messages, check reports, and GUI fallback labels live in `plugins/ShitForge/lang/` (`zh_CN.yml` and `en_US.yml` built in). Set `settings.lang: "en_US"` in `config.yml` and run `/forge reload` to switch to English. To add another language, copy a file, rename and translate it; missing keys fall back to the default language. Legacy `messages.yml` is still read for missing keys with a reminder to migrate.
+All chat messages, command help, check reports, GUI fallback labels, and console logs live in `plugins/ShitForge/lang/` with no hardcoded text (`zh_CN.yml` and `en_US.yml` built in). Set `settings.lang: "en_US"` in `config.yml` and run `/forge reload` to switch to English. Any message can be written as a YAML list for multi-line output (such as the startup banner and `/forge` help). To add another language, copy a file, rename and translate it; missing keys fall back to the default language. Legacy `messages.yml` is still read for missing keys with a reminder to migrate.
 
 ## Fixed-page commands
 
@@ -117,7 +132,9 @@ ShitForge registers `/forge1`..`/forgeN` (aliases `/dz1`..`/dzN`) based on the h
 | `settings.transaction-lock` | `true` | Blocks double-click duplicate crafts for the same player |
 | `settings.show-owned-materials` | `true` | Count owned materials when opening menus |
 | `settings.show-balance` | `true` | Display economy balances inside menus |
-| `hooks.placeholderapi` | `true` | Toggle PlaceholderAPI expansion |
+| `hooks.placeholderapi` | `true` | Parse PlaceholderAPI placeholders in ShitForge menus and messages |
+| `bstats.enabled` | `true` | Enable bStats anonymous metrics (ID: `36417`); restart required after changing |
+| `update-check.enabled` | `true` | Check GitHub Releases once asynchronously on startup (notify-only, no auto-download; admins see cached result on join) |
 | `reload.async` | `true` | Read YAML in the background during `/forge reload` |
 | `audit-log.enabled` | `true` | Write forge logs to `plugins/ShitForge/logs/forge-yyyy-MM-dd.log` |
 | `page-debug.enabled` | `false` | Log parsed `page` and `priority` values on reload |

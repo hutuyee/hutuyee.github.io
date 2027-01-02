@@ -35,5 +35,3 @@ If `/forge1`..`/forgeN` are missing or clash with another plugin, confirm `page-
 If a recipe isn't on the expected page or order, check `enabled`, permissions, `page`, `priority` (smaller first), and `recipe-slots` capacity in `gui/main.yml`. Set `page-debug.enabled: true` and run `/forge reload` to print parsed values in console.
 
 If edited messages don't update, check you edited `plugins/ShitForge/lang/en_US.yml` (or `zh_CN.yml`), matched `settings.lang` in `config.yml`, and ran `/forge reload`. Save all `.yml` files as UTF-8; common YAML errors are missing spaces after `:`, tabs mixed into indentation, or unquoted special characters.
-
-On Folia, use the same JAR and confirm `Folia=true` in `/forge providers`. Third-party item and economy plugins must also support Folia.

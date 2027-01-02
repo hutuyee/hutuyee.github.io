@@ -15,7 +15,7 @@ hero:
       text: ShitForge
       link: /shitforge/
     - theme: alt
-      text: 旧版 ShitBot
+      text: ShitBot
       link: /shitbot/installation
 features:
   - title: ShitBotUltra
@@ -23,13 +23,13 @@ features:
     link: /shitbotultra/
     linkText: 阅读 ShitBotUltra 文档
   - title: ShitForge
-    details: 支持 1.7.10–26.3 的双层锻造菜单插件，列表里直接显示材料和费用，也可以在浏览器在线编辑器里改配置并导出 ZIP。
+    details: 支持 1.7.10–26.4 的双层锻造菜单插件，列表里直接显示材料和费用，也可以在浏览器在线编辑器里改配置并导出 ZIP。
     link: /shitforge/
     linkText: 阅读 ShitForge 文档
-  - title: ShitBot（旧版）
+  - title: ShitBot
     details: 早期的单机群服互通插件，保留给仍在使用的服主查看。
     link: /shitbot/
-    linkText: 阅读旧版 ShitBot 文档
+    linkText: 阅读 ShitBot 文档
   - title: BiliMusicBridge 与 AllMusic 音乐源
     details: 在 B 站直播间发弹幕点歌，或给 AllMusic 接入 QQ 音乐和酷狗音乐。
     link: /bilimusicbridge/
@@ -44,7 +44,7 @@ features:
 | 给服务器加双层锻造菜单 | [ShitForge 简介](./shitforge/index.md) |
 | 在浏览器里编辑锻造配方 | [ShitForge 在线配置编辑器](./shitforge/editor.md) |
 | 把 AstrBot 连上 Minecraft 服务器 | [配合 AstrBot 使用](./shitbotultra/astrbot.md) |
-| 继续使用旧版 ShitBot | [旧版 ShitBot 安装与部署](./shitbot/installation.md) |
+| 继续使用 ShitBot | [ShitBot 安装与部署](./shitbot/installation.md) |
 | 让直播观众发弹幕点歌 | [BiliMusicBridge 快速开始](./bilimusicbridge/index.md) |
 | 给 AllMusic 选择 QQ 音乐或酷狗 | [音乐源安装](./allmusic/index.md) |
 

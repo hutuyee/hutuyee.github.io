@@ -37,5 +37,3 @@
 配方没出现在预期页码或顺序不对，检查 `enabled`、权限、`page`、`priority`（越小越靠前）和 `gui/main.yml` 的 `recipe-slots` 容量。排查时可以把 `page-debug.enabled` 改为 `true` 后 `/forge reload` 看控制台输出。
 
 提示语改了没生效时，确认改的是 `plugins/ShitForge/lang/zh_CN.yml`（或 `en_US.yml`）、`config.yml` 里 `settings.lang` 对应正确并已 `/forge reload`。所有 `.yml` 文件均需使用 UTF-8 编码保存；YAML 报错常见原因是冒号后少了空格、缩进混用 Tab 或特殊字符未加引号。
-
-Folia 直接放同一份 JAR 即可，启动后执行 `/forge providers` 确认显示 `Folia=true`。其他物品库和经济插件也需要各自支持 Folia。

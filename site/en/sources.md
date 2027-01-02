@@ -1,6 +1,6 @@
 # About these docs
 
-Plain-language guides for my Minecraft plugins and tools: ShitBotUltra, ShitForge, classic ShitBot, BiliMusicBridge, and the QQ Music / Kugou sources for AllMusic. Pick the project you are installing and start from its overview page.
+Plain-language guides for my Minecraft plugins and tools: ShitBotUltra, ShitForge, ShitBot, BiliMusicBridge, and the QQ Music / Kugou sources for AllMusic. Pick the project you are installing and start from its overview page.
 
 ## Project repositories
 
@@ -12,7 +12,7 @@ Plain-language guides for my Minecraft plugins and tools: ShitBotUltra, ShitForg
 | ShitBotUltra Minecraft plugins | [ShitBot-Team/ShitBotUltra-Minecraft](https://github.com/ShitBot-Team/ShitBotUltra-Minecraft) |
 | ShitBotUltra AstrBot plugin | [ShitBot-Team/astrbot_plugin_shitbotultra](https://github.com/ShitBot-Team/astrbot_plugin_shitbotultra) |
 | ShitForge | [ShitBot-Team/ShitForge](https://github.com/ShitBot-Team/ShitForge) |
-| Classic ShitBot | [hutuyee/ShitBot](https://github.com/hutuyee/ShitBot) |
+| ShitBot | [hutuyee/ShitBot](https://github.com/hutuyee/ShitBot) |
 | BiliMusicBridge | [hutuyee/BiliMusicBridge](https://github.com/hutuyee/BiliMusicBridge) |
 | QQMusic source | [hutuyee/AllMusic_QQMusic](https://github.com/hutuyee/AllMusic_QQMusic) |
 | Kugou source | [hutuyee/AllMusic_Kugou](https://github.com/hutuyee/AllMusic_Kugou) |

@@ -101,11 +101,26 @@ recipe-icon:
 - `currency-line` 可用：`{status}`、`{currency}`、`{cost}`、`{balance}`
 - 第二层 `materials.append-lore` 可用：`{material_name}`、`{required}`、`{owned}`、`{missing}`、`{material-status}`（文字在同级 `enough` / `missing` 里改）
 
-装了 PlaceholderAPI 后，标题、名称、Lore 和消息里都可以直接写 `%...%`。ShitForge 对外提供三个变量：`%shitforge_recipe_count%`（已启用配方数）、`%shitforge_max_page%`（最大页码）、`%shitforge_recipe_exists_<配方ID>%`（配方是否存在且启用）。
+## PlaceholderAPI 变量
+
+安装并启用 PlaceholderAPI 后，ShitForge 会自动注册标识符为 `shitforge` 的扩展（`persist = true`，执行 `/papi reload` 不会被卸载），且**所有变量均为全局状态、不依赖特定玩家**（控制台、全息图、记分板等场景均可使用）。
+
+| 变量 | 返回类型 | 说明 | 大小写 | 示例 |
+| --- | --- | --- | --- | --- |
+| `%shitforge_recipe_count%` | 整数字符串 | 当前**已启用**的配方数量（`enabled: false` 不计入） | 不区分大小写 | `1` |
+| `%shitforge_max_page%` | 整数字符串 | 已启用配方中的最大 `page` 页码（无启用配方时最小为 `1`） | 不区分大小写 | `1` |
+| `%shitforge_recipe_exists_<id>%` | `true` / `false` | 指定配方 ID 是否存在且处于启用状态（不存在或 `enabled: false` 均返回 `false`） | 前缀与 `<id>` 均区分大小写 | `%shitforge_recipe_exists_normal_upgrade_8%` → `true` |
+
+注意事项：
+- 执行 `/forge reload` 后，变量返回值会立即读取新配置快照，无需重启。
+- 未知的 `%shitforge_...%` 子参数会原样保留占位符文本（扩展返回 `null`）。
+- 配置尚未就绪时会返回空字符串。
+- `config.yml` 中的 `hooks.placeholderapi` 仅控制 ShitForge 是否解析自身标题、名称、Lore 和消息里的 `%...%` 变量；只要服务端安装了 PlaceholderAPI，`%shitforge_*%` 扩展本身就会自动注册。
+- 在标题、名称、Lore 和 `lang/*.yml` 消息里都可以直接使用其他插件提供的 PlaceholderAPI 变量（如 `%player_name%`、`%vault_eco_balance%` 等）。
 
 ## 语言与提示语
 
-提示语、校验报告和界面兜底文字放在 `plugins/ShitForge/lang/` 下，内置 `zh_CN.yml` 和 `en_US.yml`。在 `config.yml` 里把 `settings.lang` 改成 `"en_US"` 后 `/forge reload` 即可切换英文；要加其他语言，复制一份改名并翻译即可，漏掉的键会自动补默认语言。
+所有提示语、命令帮助、校验报告、GUI 兜底文字与控制台日志均放在 `plugins/ShitForge/lang/` 下（无硬编码），内置 `zh_CN.yml` 和 `en_US.yml`。在 `config.yml` 里把 `settings.lang` 改成 `"en_US"` 后 `/forge reload` 即可切换英文；任意消息均可写成 YAML 列表实现多行输出（如启动信息与 `/forge` 帮助）。要加其他语言，复制一份改名并翻译即可，漏掉的键会自动补默认语言。
 
 旧版 `messages.yml` 仍会作为缺失键兜底被读取，后台会提示迁移到 `lang/zh_CN.yml`。
 
@@ -123,6 +138,8 @@ recipe-icon:
 | `settings.show-owned-materials` | `true` | 打开列表时是否统计背包材料数量 |
 | `settings.show-balance` | `true` | 打开界面时是否查询并显示货币余额 |
 | `hooks.placeholderapi` | `true` | 是否解析 PlaceholderAPI 变量 |
+| `bstats.enabled` | `true` | 是否启用 bStats 匿名统计（ID: `36417`），修改后需重启生效 |
+| `update-check.enabled` | `true` | 启动时异步检测一次 GitHub 新版本（仅提示不自动下载；管理员进服读取启动缓存） |
 | `reload.async` | `true` | `/forge reload` 时在后台读取配置，减少主线程卡顿 |
 | `audit-log.enabled` | `true` | 是否记录锻造成功、回滚和异常到 `plugins/ShitForge/logs/forge-yyyy-MM-dd.log` |
 | `page-debug.enabled` | `false` | 排查分页顺序时设为 `true`，重载会打印每个配方读到的页码和排序 |

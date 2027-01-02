@@ -378,8 +378,8 @@ async function handleImportFile(event: Event) {
         <h1>{{ t('ShitForge 在线配置编辑器', 'ShitForge Online Config Editor') }}</h1>
         <p class="sf-sub">
           {{ t(
-            '纯前端运行，不上传服务器配置 · 支持 1.7.10-26.3 / Folia / 多 RPG 物品库 · 一键打包 ZIP',
-            '100% client-side, nothing leaves your browser · 1.7.10-26.3 / Folia / RPG item hooks · One-click ZIP export'
+            '纯前端运行，不上传服务器配置 · 支持 1.7.10-26.4 / Folia / 多 RPG 物品库 · 一键打包 ZIP',
+            '100% client-side, nothing leaves your browser · 1.7.10-26.4 / Folia / RPG item hooks · One-click ZIP export'
           ) }}
         </p>
       </div>

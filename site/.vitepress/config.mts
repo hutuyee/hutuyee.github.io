@@ -17,7 +17,7 @@ function localizedTheme(english: boolean): DefaultTheme.Config {
         items: [
           item('ShitBotUltra', 'ShitBotUltra', '/shitbotultra/'),
           item('ShitForge', 'ShitForge', '/shitforge/'),
-          item('ShitBot（旧版）', 'ShitBot (Classic)', '/shitbot/'),
+          item('ShitBot', 'ShitBot', '/shitbot/'),
         ],
       },
       item('BiliMusicBridge', 'BiliMusicBridge', '/bilimusicbridge/'),
